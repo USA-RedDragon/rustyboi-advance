@@ -40,11 +40,12 @@ impl Cartridge {
     ) -> Result<Vec<u8>, io::Error> {
         for i in 0..archive.len() {
             let mut file = archive.by_index(i)?;
-            let name = file.name().to_lowercase();
-            if name.ends_with(".gba") {
+            let name = file.name()?;
+            if name.to_lowercase().ends_with(".gba") {
+                let name = name.into_owned();
                 let mut rom_data = Vec::with_capacity(file.size() as usize);
                 file.read_to_end(&mut rom_data)?;
-                println!("Found GBA ROM in zip: {}", file.name());
+                println!("Found GBA ROM in zip: {name}");
                 return Ok(rom_data);
             }
         }
